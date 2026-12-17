@@ -36,6 +36,7 @@
 	hint.textContent = mw.msg( 'trendingsearch-keyboard-hint' );
 	announcement.className = 'ext-trendingsearch-announcement';
 	announcement.setAttribute( 'aria-live', 'polite' );
+	list.setAttribute( 'role', 'list' );
 	panel.setAttribute( 'aria-labelledby', heading.id );
 	panel.append( heading, list, hint, announcement );
 	document.body.append( panel );
@@ -111,7 +112,7 @@
 		}
 		selectedIndex = index;
 		const button = list.children[ selectedIndex ]?.firstElementChild;
-		announcement.textContent = button ? button.textContent : '';
+		announcement.textContent = renderedTerms?.[ index ] ?? '';
 		if ( button ) {
 			button.setAttribute( 'aria-current', 'true' );
 			button.scrollIntoView( { block: 'nearest' } );
@@ -125,12 +126,16 @@
 		}
 		if ( renderedTerms !== terms ) {
 			list.replaceChildren();
-			for ( const term of terms ) {
+			for ( const [ index, term ] of terms.entries() ) {
 				const item = document.createElement( 'li' );
 				const button = document.createElement( 'button' );
+				const rank = document.createElement( 'span' );
+				rank.className = 'ext-trendingsearch-rank';
+				rank.setAttribute( 'aria-hidden', 'true' );
+				rank.textContent = ( index + 1 ) + '.';
 				button.type = 'button';
 				button.tabIndex = -1;
-				button.textContent = term;
+				button.append( rank, term );
 				// Keep focus in skins that collapse the search box on blur.
 				button.addEventListener( 'mousedown', ( event ) => event.preventDefault() );
 				button.addEventListener( 'click', () => selectTerm( term ) );

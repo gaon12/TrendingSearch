@@ -49,7 +49,7 @@ $wgTrendingSearchSkinOptions['my-skin'] = [
 
 Existing `$wgTrendingSearchSelectors` entries continue to work. If both settings specify a selector for the same skin, `inputSelector` takes precedence.
 
-Click the empty field or reach it with Tab to open the list. The arrow keys move through the entries while focus stays in the search field. Press Enter to run the highlighted search or Escape to close the list. Selecting an entry submits the search form used by the skin.
+Click the empty field or reach it with Tab to open the list. Click anywhere in a result row, including its rank number and padding, to submit the skin's search form. The arrow keys move through the entries while focus stays in the search field. Press Enter to run the highlighted search or Escape to close the list.
 
 The list opens below the search field when it fits there. It can open above the field if there is more room. A scrollbar appears only when the results are taller than the available space, and the heading stays visible while you scroll.
 
