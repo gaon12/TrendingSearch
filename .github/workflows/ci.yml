@@ -50,11 +50,18 @@ jobs:
           printf '\n$wgTrendingSearchRefreshSeconds = 1;\n' >> LocalSettings.php
 
           server_log="$RUNNER_TEMP/mediawiki-server.log"
-          php -S 127.0.0.1:8080 > "$server_log" 2>&1 &
-          server_pid=$!
-          trap 'status=$?; kill "$server_pid" 2>/dev/null || true; if [ "$status" -ne 0 ]; then cat "$server_log"; fi' EXIT
-          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 \
-            "$base_url/api.php?action=query&meta=siteinfo&format=json" --output /dev/null
+          start_server() {
+            php -S 127.0.0.1:8080 >> "$server_log" 2>&1 &
+            server_pid=$!
+            curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 \
+              "$base_url/api.php?action=query&meta=siteinfo&format=json" --output /dev/null
+          }
+          stop_server() {
+            kill "$server_pid" 2>/dev/null || true
+            wait "$server_pid" 2>/dev/null || true
+          }
+          trap 'status=$?; stop_server; if [ "$status" -ne 0 ]; then cat "$server_log"; fi' EXIT
+          start_server
           check_ranking="$GITHUB_WORKSPACE/tests/check-ranking-api.sh"
           curl --fail --silent --show-error --head "$base_url/index.php?title=Main_Page" --output /dev/null
           curl --fail --silent --show-error "$base_url/index.php?title=Main_Page&action=history" --output /dev/null
@@ -85,7 +92,11 @@ jobs:
           sleep 2
           bash "$check_ranking" "$base_url" 'Main Page' "$title"
 
+          stop_server
           printf '\n$wgTrendingSearchLimit = 1;\n' >> LocalSettings.php
+          start_server
           bash "$check_ranking" "$base_url" 'Main Page'
+          stop_server
           printf "\n\$wgTrendingSearchRankingSource = 'searches';\n" >> LocalSettings.php
+          start_server
           EXPECTED_RANKING_SOURCE=searches bash "$check_ranking" "$base_url" "$title"

@@ -96,6 +96,8 @@ Commit the JSON definition and its generated SQL together. If a future change ne
 
 The [GitHub Actions workflow](.github/workflows/ci.yml) checks PHP, JavaScript, JSON, and Bash syntax on pushes and pull requests. It installs MediaWiki 1.47 with SQLite and checks both ranking endpoints. It verifies page views from several navigation paths, the separate search ranking, the configured list limit, and an explicit HTML format request to the Action API.
 
+The workflow restarts the test server after changing the list limit or ranking source in `LocalSettings.php` and uses the same SQLite database for all checks.
+
 To check a local test wiki with a known ranking, pass its script URL and the expected title to the same script.
 
 ```sh
