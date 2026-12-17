@@ -37,7 +37,12 @@ class TrendingSearchStore {
 			->caller( __METHOD__ )
 			->execute();
 		if ( !$db->affectedRows() ) {
-			$db->update( 'trendingsearch_hits', [ 'tsh_count = tsh_count + 1' ], $key, __METHOD__ );
+			$db->newUpdateQueryBuilder()
+				->update( 'trendingsearch_hits' )
+				->set( 'tsh_count = tsh_count + 1' )
+				->where( $key )
+				->caller( __METHOD__ )
+				->execute();
 		}
 	}
 
@@ -62,14 +67,15 @@ class TrendingSearchStore {
 		}
 
 		$rows = $db->newSelectQueryBuilder()
-			->select( [ 'page_id', 'page_namespace', 'page_title' ] )
+			->select( [ 'page_id', 'page_title' ] )
 			->from( 'page' )
 			->where( [ 'page_id' => $pageIds, 'page_namespace' => NS_MAIN ] )
 			->caller( __METHOD__ )
 			->fetchResultSet();
 		$titles = [];
+		$titleFactory = $this->services->getTitleFactory();
 		foreach ( $rows as $row ) {
-			$title = Title::makeTitle( NS_MAIN, $row->page_title );
+			$title = $titleFactory->makeTitle( NS_MAIN, $row->page_title );
 			if ( $this->isPublic( $title, $viewer ) ) {
 				$titles[(int)$row->page_id] = $title->getText();
 			}
@@ -130,12 +136,16 @@ class TrendingSearchStore {
 				// Another request published the ranking while this request calculated it.
 				return json_decode( $cacheQuery->forUpdate()->fetchField(), true ) ?? [];
 			}
-			$db->delete(
-				'trendingsearch_ranks', [ $db->expr( 'tsr_period', '<', $period - 3600 ) ], __METHOD__
-			);
-			$db->delete(
-				'trendingsearch_hits', [ $db->expr( 'tsh_time', '<', $period - self::MAX_WINDOW ) ], __METHOD__
-			);
+			$db->newDeleteQueryBuilder()
+				->deleteFrom( 'trendingsearch_ranks' )
+				->where( $db->expr( 'tsr_period', '<', $period - 3600 ) )
+				->caller( __METHOD__ )
+				->execute();
+			$db->newDeleteQueryBuilder()
+				->deleteFrom( 'trendingsearch_hits' )
+				->where( $db->expr( 'tsh_time', '<', $period - self::MAX_WINDOW ) )
+				->caller( __METHOD__ )
+				->execute();
 		}
 
 		return $pageIds;

@@ -1,0 +1,20 @@
+{
+	"mwapi": "1.1.0",
+	"moduleId": "trendingsearch/v1",
+	"info": {
+		"title": "TrendingSearch API",
+		"description": "Get the current ranking of recent searches on this wiki.",
+		"version": "1.0.0"
+	},
+	"paths": {
+		"/ranking": {
+			"get": {
+				"summary": "Get the current ranking",
+				"handler": {
+					"class": "MediaWiki\\Extension\\TrendingSearch\\Rest\\RankingHandler",
+					"services": [ "TrendingSearch.Store" ]
+				}
+			}
+		}
+	}
+}

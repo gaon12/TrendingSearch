@@ -3,11 +3,19 @@
 namespace MediaWiki\Extension\TrendingSearch;
 
 use MediaWiki\Deferred\DeferredUpdates;
-use MediaWiki\MediaWikiServices;
-use MediaWiki\Title\Title;
+use MediaWiki\Installer\DatabaseUpdater;
+use MediaWiki\Output\Hook\BeforePageDisplayHook;
+use MediaWiki\SpecialPage\Hook\SpecialPageBeforeExecuteHook;
+use MediaWiki\Title\TitleFactory;
 
-class Hooks {
-	public static function onBeforePageDisplay( $out, $skin ): void {
+class Hooks implements BeforePageDisplayHook, SpecialPageBeforeExecuteHook {
+	public function __construct(
+		private readonly TrendingSearchStore $store,
+		private readonly TitleFactory $titleFactory,
+	) {
+	}
+
+	public function onBeforePageDisplay( $out, $skin ): void {
 		$config = $out->getConfig();
 		$skinName = $skin->getSkinName();
 		$skinOptions = $config->get( 'TrendingSearchSkinOptions' )[$skinName] ?? [];
@@ -21,14 +29,14 @@ class Hooks {
 		$out->addModules( 'ext.trendingSearch' );
 	}
 
-	public static function onLoadExtensionSchemaUpdates( $updater ): void {
+	public static function onLoadExtensionSchemaUpdates( DatabaseUpdater $updater ): void {
 		$type = $updater->getDB()->getType();
 		foreach ( [ 'trendingsearch_hits', 'trendingsearch_ranks' ] as $table ) {
 			$updater->addExtensionTable( $table, __DIR__ . "/../sql/$type/$table.sql" );
 		}
 	}
 
-	public static function onSpecialPageBeforeExecute( $special, $subPage ): void {
+	public function onSpecialPageBeforeExecute( $special, $subPage ): void {
 		if ( $special->getName() !== 'Search' ) {
 			return;
 		}
@@ -43,21 +51,17 @@ class Hooks {
 			return;
 		}
 
-		$title = Title::newFromText( $term );
+		$title = $this->titleFactory->newFromText( $term );
 		if ( !$title || $title->getFragment() !== '' || !$title->inNamespace( NS_MAIN ) || $title->isExternal() ) {
 			return;
 		}
 
-		$services = MediaWikiServices::getInstance();
-		$store = new TrendingSearchStore( $services );
 		$pageId = $title->getArticleID();
-		if ( !$pageId || !$store->isPublic( $title, $special->getAuthority() ) ) {
+		if ( !$pageId || !$this->store->isPublic( $title, $special->getAuthority() ) ) {
 			return;
 		}
 
 		$timestamp = time();
-		DeferredUpdates::addCallableUpdate( static function () use ( $store, $pageId, $timestamp ) {
-			$store->record( $pageId, $timestamp );
-		} );
+		DeferredUpdates::addCallableUpdate( fn () => $this->store->record( $pageId, $timestamp ) );
 	}
 }

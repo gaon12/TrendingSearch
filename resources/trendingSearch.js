@@ -4,7 +4,8 @@
 	const defaultSelector = 'input[name="search"], input.mw-searchInput';
 	const skinOptions = mw.config.get( 'wgTrendingSearchSkinOptions', {} );
 	const customSelector = skinOptions.inputSelector;
-	const api = new mw.Api();
+	const api = new mw.Rest();
+	const fallbackApi = new mw.Api();
 	const panel = document.createElement( 'section' );
 	const heading = document.createElement( 'h2' );
 	const list = document.createElement( 'ol' );
@@ -151,7 +152,9 @@
 			timer = window.setTimeout( update, Math.max( 1, refreshAt - Date.now() ) );
 		} else if ( !pending ) {
 			pending = true;
-			api.get( { action: 'trendingsearch', formatversion: 2 } ).then( ( response ) => {
+			api.get( '/trendingsearch/v1/ranking' ).catch( () => {
+				return fallbackApi.get( { action: 'trendingsearch', formatversion: 2 } );
+			} ).then( ( response ) => {
 				const ranking = response.trendingsearch;
 				if ( !Array.isArray( ranking?.terms ) || !Number.isFinite( ranking.refreshIn ) ) {
 					throw new Error( 'Invalid trending search ranking' );

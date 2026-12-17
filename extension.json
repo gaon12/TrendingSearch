@@ -15,14 +15,29 @@
 			"i18n"
 		]
 	},
+	"ServiceWiringFiles": [
+		"includes/ServiceWiring.php"
+	],
+	"HookHandlers": {
+		"main": {
+			"class": "MediaWiki\\Extension\\TrendingSearch\\Hooks",
+			"services": [ "TrendingSearch.Store", "TitleFactory" ]
+		}
+	},
 	"Hooks": {
-		"BeforePageDisplay": "MediaWiki\\Extension\\TrendingSearch\\Hooks::onBeforePageDisplay",
+		"BeforePageDisplay": "main",
 		"LoadExtensionSchemaUpdates": "MediaWiki\\Extension\\TrendingSearch\\Hooks::onLoadExtensionSchemaUpdates",
-		"SpecialPageBeforeExecute": "MediaWiki\\Extension\\TrendingSearch\\Hooks::onSpecialPageBeforeExecute"
+		"SpecialPageBeforeExecute": "main"
 	},
 	"APIModules": {
-		"trendingsearch": "MediaWiki\\Extension\\TrendingSearch\\ApiTrendingSearch"
+		"trendingsearch": {
+			"class": "MediaWiki\\Extension\\TrendingSearch\\ApiTrendingSearch",
+			"services": [ "TrendingSearch.Store" ]
+		}
 	},
+	"RestModuleFiles": [
+		"includes/Rest/trendingsearch.v1.json"
+	],
 	"ResourceModules": {
 		"ext.trendingSearch": {
 			"localBasePath": "resources",

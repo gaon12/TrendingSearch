@@ -59,7 +59,7 @@ Click the empty field or reach it with Tab to open the list. The arrow keys move
 
 ## Ranking API
 
-Send a GET request to `api.php?action=trendingsearch&format=json&formatversion=2` on the wiki. The Action API returns the ranked titles in `terms` and the number of seconds until the next refresh period in `refreshIn`.
+Send a GET request to `rest.php/trendingsearch/v1/ranking` under your wiki's script path. This is the endpoint used by the search dropdown. It returns JSON with the ranked titles in `terms` and the number of seconds until the next refresh period in `refreshIn`.
 
 ```json
 {
@@ -71,6 +71,8 @@ Send a GET request to `api.php?action=trendingsearch&format=json&formatversion=2
 ```
 
 The API returns an empty `terms` array when there are no qualifying titles.
+
+Existing integrations can continue to call `api.php?action=trendingsearch`. That Action API endpoint now returns JSON by default and still accepts explicit MediaWiki format options such as `format=jsonfm`. The dropdown uses it as a fallback if the REST request fails.
 
 ## Maintaining the database schema
 
