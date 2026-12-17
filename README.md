@@ -51,6 +51,8 @@ Click the empty field or reach it with Tab to open the list. The arrow keys move
 
 ## Counting and caching
 
+A new installation starts with an empty ranking. TrendingSearch ranks only the searches it records after the extension is loaded and its database tables are created. The list first appears once a page title reaches the minimum search count and the next ranking is published.
+
 - The extension counts first-page `Special:Search` requests whose query matches an existing page title in the main namespace, including exact-title redirects. Native autocomplete requests and autocomplete links that go directly to a page do not create a search count.
 - The `trendingsearch_hits` table stores one counter per page ID and second. It stores no raw query text, user ID, or IP address.
 - The `trendingsearch_ranks` table stores the ordered page IDs for a completed period. The first request in a new period calculates the ranking. Later requests during that period reuse it, even on installations without a shared object cache or a scheduled job.
