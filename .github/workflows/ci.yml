@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      MEDIAWIKI_VERSION: '1.47.1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: '8.3'
+          extensions: curl, intl, mbstring, pdo_sqlite
+          coverage: none
+
+      - name: Check PHP, JavaScript, and JSON
+        run: |
+          git ls-files -z '*.php' | xargs -0 -r -n 1 php -l
+          node --check resources/trendingSearch.js
+          git ls-files -z '*.json' | xargs -0 -r -n 1 node -e 'JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8"))'
+          bash -n tests/check-ranking-api.sh
+
+      - name: Install MediaWiki and check the ranking APIs
+        shell: bash
+        run: |
+          archive="$RUNNER_TEMP/mediawiki.tar.gz"
+          series="${MEDIAWIKI_VERSION%.*}"
+          curl --fail --silent --show-error --retry 3 +            "https://releases.wikimedia.org/mediawiki/$series/mediawiki-core-$MEDIAWIKI_VERSION.tar.gz" --output "$archive"
+          mkdir "$RUNNER_TEMP/wiki"
+          tar -xzf "$archive" --strip-components=1 -C "$RUNNER_TEMP/wiki"
+          cd "$RUNNER_TEMP/wiki"
+          ln -s "$GITHUB_WORKSPACE" extensions/TrendingSearch
+          base_url=http://127.0.0.1:8080
+          php maintenance/run.php install --dbtype sqlite --dbname trendingsearch_ci +            --scriptpath '' --server "$base_url" --extensions TrendingSearch +            --pass "$(php -r 'echo bin2hex(random_bytes(24));')" 'TrendingSearch CI' WikiAdmin
+          printf '\n$wgTrendingSearchRefreshSeconds = 1;\n' >> LocalSettings.php
+
+          server_log="$RUNNER_TEMP/mediawiki-server.log"
+          php -S 127.0.0.1:8080 > "$server_log" 2>&1 &
+          server_pid=$!
+          trap 'status=$?; kill "$server_pid" 2>/dev/null || true; if [ "$status" -ne 0 ]; then cat "$server_log"; fi' EXIT
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 +            "$base_url/api.php?action=query&meta=siteinfo&format=json" --output /dev/null
+          bash "$GITHUB_WORKSPACE/tests/check-ranking-api.sh" "$base_url"
+
+          title='TrendingSearch smoke page'
+          printf 'A page used to check the ranking APIs.\n' | php maintenance/run.php edit --user WikiAdmin "$title"
+          for attempt in 1 2 3; do
+            curl --fail --silent --show-error --get --output /dev/null +              --data-urlencode 'title=Special:Search' --data-urlencode "search=$title" "$base_url/index.php"
+          done
+          sleep 2
+          bash "$GITHUB_WORKSPACE/tests/check-ranking-api.sh" "$base_url" "$title"

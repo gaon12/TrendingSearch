@@ -84,3 +84,15 @@ php maintenance/run.php generateSchemaSql --json extensions/TrendingSearch/sql/t
 ```
 
 Commit the JSON definition and its generated SQL together. If a future change needs to alter a table that already exists, also generate and register an upgrade patch through MediaWiki's schema updater.
+
+## Continuous integration
+
+The [GitHub Actions workflow](.github/workflows/ci.yml) checks PHP syntax, JavaScript syntax, JSON files, and the API test script on pushes and pull requests. It installs MediaWiki 1.47 with SQLite, checks both ranking endpoints on an empty wiki, and checks the ranking again after submitting three searches for the same page. It also verifies that the Action API honors an explicit HTML format request.
+
+To check a local test wiki with a known ranking, pass its script URL and the expected title to the same script.
+
+```sh
+bash tests/check-ranking-api.sh http://127.0.0.1:8080 'TrendingSearch smoke page'
+```
+
+Omit the title to check that both endpoints return an empty ranking. The script uses Bash, curl, and PHP.
