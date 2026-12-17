@@ -30,6 +30,8 @@ Invalid numeric bounds are clamped to the range shown. Use a search window at le
 
 ## Skins and controls
 
+Liberty and Whale work with the default settings. The list opens over the skin's navigation and uses the existing search form. Whale's list follows the skin's light or dark theme. Use a skin release that supports your MediaWiki version.
+
 The extension attaches to enabled text or search inputs in a form when the input uses `name="search"` or the `mw-searchInput` class. It also detects search fields created after the page loads, including fields in mobile search overlays. A custom skin can supply one additional CSS selector keyed by its MediaWiki skin name.
 
 ```php

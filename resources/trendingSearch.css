@@ -11,6 +11,19 @@
 	box-shadow: 0 2px 8px rgba( 0, 0, 0, 0.15 );
 }
 
+/* Liberty and Whale place their navigation above the default panel layer. */
+.skin-liberty .ext-trendingsearch,
+.skin-whale .ext-trendingsearch {
+	z-index: 1003;
+}
+
+.skin-whale .ext-trendingsearch {
+	--background-color-base: var( --whale-surface-elevated-color, Canvas );
+	--background-color-interactive-subtle: var( --whale-surface-muted-color, ButtonFace );
+	--border-color-base: var( --whale-border-color, #a2a9b1 );
+	--color-base: var( --whale-text-color, CanvasText );
+}
+
 .ext-trendingsearch-above {
 	transform: translateY( -100% );
 }
