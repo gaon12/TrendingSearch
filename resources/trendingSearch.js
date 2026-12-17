@@ -2,7 +2,8 @@
 	'use strict';
 
 	const defaultSelector = 'input[name="search"], input.mw-searchInput';
-	const customSelector = mw.config.get( 'wgTrendingSearchSelector' );
+	const skinOptions = mw.config.get( 'wgTrendingSearchSkinOptions', {} );
+	const customSelector = skinOptions.inputSelector;
 	const api = new mw.Api();
 	const panel = document.createElement( 'section' );
 	const heading = document.createElement( 'h2' );
@@ -20,6 +21,9 @@
 	let timer;
 
 	panel.className = 'ext-trendingsearch';
+	if ( Number.isInteger( skinOptions.panelZIndex ) ) {
+		panel.style.zIndex = String( skinOptions.panelZIndex );
+	}
 	panel.hidden = true;
 	heading.id = 'ext-trendingsearch-heading';
 	heading.textContent = mw.msg( 'trendingsearch-heading' );

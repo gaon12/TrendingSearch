@@ -59,6 +59,17 @@
 		"TrendingSearchLimit": {
 			"value": 10
 		},
+		"TrendingSearchSkinOptions": {
+			"value": {
+				"liberty": {
+					"panelZIndex": 1003
+				},
+				"whale": {
+					"panelZIndex": 1003
+				}
+			},
+			"merge_strategy": "array_plus_2d"
+		},
 		"TrendingSearchSelectors": {
 			"value": {}
 		}

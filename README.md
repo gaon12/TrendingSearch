@@ -32,11 +32,20 @@ Invalid numeric bounds are clamped to the range shown. Use a search window at le
 
 Liberty and Whale work with the default settings. The list opens over the skin's navigation and uses the existing search form. Whale's list follows the skin's light or dark theme. Use a skin release that supports your MediaWiki version.
 
-The extension attaches to enabled text or search inputs in a form when the input uses `name="search"` or the `mw-searchInput` class. It also detects search fields created after the page loads, including fields in mobile search overlays. A custom skin can supply one additional CSS selector keyed by its MediaWiki skin name.
+The extension automatically detects enabled text and search inputs in a form when they use `name="search"` or the `mw-searchInput` class. This also works for search fields created after the page loads, including fields in mobile search overlays.
+
+If a skin uses a different search input or covers the list with its navigation, add the relevant option to `LocalSettings.php`. Use the skin's registration key, such as `vector-2022` or `whale`, as the array key.
 
 ```php
-$wgTrendingSearchSelectors['my-skin'] = 'input.site-search-field';
+$wgTrendingSearchSkinOptions['my-skin'] = [
+    'inputSelector' => 'input.site-search-field',
+    'panelZIndex' => 1100,
+];
 ```
+
+`inputSelector` adds a CSS selector for the skin's existing search input. Use a selector that matches the input itself. The input must be associated with the skin's search form so TrendingSearch can submit that form. `panelZIndex` is an optional integer for skins with layered navigation. It defaults to 1000, with a built-in setting of 1003 for Liberty and Whale.
+
+Existing `$wgTrendingSearchSelectors` entries continue to work. If both settings specify a selector for the same skin, `inputSelector` takes precedence.
 
 Click the empty field or reach it with Tab to open the list. The arrow keys move through the entries while focus stays in the search field. Press Enter to run the highlighted search or Escape to close the list. Selecting an entry submits the search form used by the skin.
 

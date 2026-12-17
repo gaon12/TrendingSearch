@@ -8,9 +8,16 @@ use MediaWiki\Title\Title;
 
 class Hooks {
 	public static function onBeforePageDisplay( $out, $skin ): void {
-		$selectors = $out->getConfig()->get( 'TrendingSearchSelectors' );
-		$selector = $selectors[$skin->getSkinName()] ?? '';
-		$out->addJsConfigVars( 'wgTrendingSearchSelector', $selector );
+		$config = $out->getConfig();
+		$skinName = $skin->getSkinName();
+		$skinOptions = $config->get( 'TrendingSearchSkinOptions' )[$skinName] ?? [];
+		$legacySelectors = $config->get( 'TrendingSearchSelectors' );
+		$inputSelector = $skinOptions['inputSelector'] ?? $legacySelectors[$skinName] ?? '';
+		$panelZIndex = $skinOptions['panelZIndex'] ?? null;
+		$out->addJsConfigVars( 'wgTrendingSearchSkinOptions', [
+			'inputSelector' => is_string( $inputSelector ) ? $inputSelector : '',
+			'panelZIndex' => is_int( $panelZIndex ) ? $panelZIndex : null,
+		] );
 		$out->addModules( 'ext.trendingSearch' );
 	}
 
