@@ -1,0 +1,28 @@
+[
+	{
+		"name": "trendingsearch_ranks",
+		"comment": "Stores one cached ranking for each refresh period and settings profile.",
+		"columns": [
+			{
+				"name": "tsr_period",
+				"comment": "Unix timestamp at the start of the refresh period in seconds.",
+				"type": "bigint",
+				"options": { "notnull": true }
+			},
+			{
+				"name": "tsr_profile",
+				"comment": "Hexadecimal SHA-256 hash of the ranking settings.",
+				"type": "binary",
+				"options": { "length": 64, "notnull": true }
+			},
+			{
+				"name": "tsr_page_ids",
+				"comment": "JSON array of page IDs in ranking order.",
+				"type": "text",
+				"options": { "length": 65535, "notnull": true }
+			}
+		],
+		"indexes": [],
+		"pk": [ "tsr_period", "tsr_profile" ]
+	}
+]

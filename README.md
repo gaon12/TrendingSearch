@@ -6,7 +6,7 @@ TrendingSearch shows a ranked list beneath an empty, focused MediaWiki search fi
 
 1. Place this directory at `extensions/TrendingSearch` in a MediaWiki 1.43 or newer installation.
 2. Add `wfLoadExtension( 'TrendingSearch' );` to the wiki's `LocalSettings.php`.
-3. Run `php maintenance/run.php update` from the MediaWiki root to create the tables. SQL schemas are included for MariaDB, MySQL, SQLite, and PostgreSQL.
+3. Run `php maintenance/run.php update` from the MediaWiki root to create the tables. The updater uses the generated SQL for MariaDB, MySQL, SQLite, or PostgreSQL. It keeps existing tables and their data.
 
 ## Configuration
 
@@ -47,3 +47,14 @@ Click the empty field or reach it with Tab to open the list. The arrow keys move
 - Publishing a new ranking removes snapshots more than one hour behind the current period and search counters more than seven days behind it.
 
 Use `api.php?action=trendingsearch&format=json&formatversion=2` to check the current ranking. The response contains the displayed titles and the number of seconds until the next refresh period.
+
+## Maintaining the database schema
+
+Each table is defined once in MediaWiki's abstract schema format. Edit `sql/trendingsearch_hits.json` for the counters or `sql/trendingsearch_ranks.json` for the ranking cache. Run the corresponding MediaWiki command from the MediaWiki root with the development dependencies installed.
+
+```sh
+php maintenance/run.php generateSchemaSql --json extensions/TrendingSearch/sql/trendingsearch_hits.json --sql extensions/TrendingSearch/sql --type=all
+php maintenance/run.php generateSchemaSql --json extensions/TrendingSearch/sql/trendingsearch_ranks.json --sql extensions/TrendingSearch/sql --type=all
+```
+
+Commit the JSON definition and its generated SQL together. If a future change needs to alter a table that already exists, also generate and register an upgrade patch through MediaWiki's schema updater.
