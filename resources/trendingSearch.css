@@ -2,13 +2,18 @@
 	position: fixed;
 	z-index: 1000;
 	box-sizing: border-box;
-	overflow: auto;
+	overflow: hidden;
 	border: 1px solid #a2a9b1;
 	border-color: var( --border-color-base, #a2a9b1 );
 	border-radius: 4px;
 	background: var( --background-color-base, Canvas );
 	color: var( --color-base, CanvasText );
 	box-shadow: 0 2px 8px rgba( 0, 0, 0, 0.15 );
+}
+
+.ext-trendingsearch:not( [hidden] ) {
+	display: flex;
+	flex-direction: column;
 }
 
 .skin-whale .ext-trendingsearch {
@@ -23,6 +28,7 @@
 }
 
 .ext-trendingsearch h2 {
+	flex: none;
 	margin: 0;
 	padding: 8px 12px;
 	border: 0;
@@ -31,6 +37,9 @@
 }
 
 .ext-trendingsearch ol {
+	min-height: 0;
+	overflow-x: hidden;
+	overflow-y: auto;
 	margin: 0;
 	padding: 0 4px 4px 2.5em;
 	padding-inline: 2.5em 4px;
@@ -58,6 +67,7 @@
 
 .ext-trendingsearch-announcement {
 	position: absolute;
+	inset: 0 auto auto 0;
 	width: 1px;
 	height: 1px;
 	overflow: hidden;

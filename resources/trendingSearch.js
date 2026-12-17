@@ -91,9 +91,10 @@
 		const edge = rtl ? bounds.right - width : bounds.left;
 		const below = bottomEdge - bounds.bottom - 4;
 		const above = bounds.top - topEdge - 4;
-		const placeAbove = below < 160 && above > below;
 		panel.dir = rtl ? 'rtl' : 'ltr';
 		panel.style.width = width + 'px';
+		const contentHeight = panel.offsetHeight + list.scrollHeight - list.offsetHeight;
+		const placeAbove = contentHeight > below && above > below;
 		panel.style.left = Math.max( leftEdge, Math.min( edge, rightEdge - width ) ) + 'px';
 		panel.style.maxHeight = Math.max( 0, placeAbove ? above : below ) + 'px';
 		panel.style.top = ( placeAbove ? bounds.top - 4 : bounds.bottom + 4 ) + 'px';
