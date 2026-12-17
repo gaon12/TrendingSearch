@@ -23,6 +23,23 @@
 	--color-base: var( --whale-text-color, CanvasText );
 }
 
+.skin-liberty .ext-trendingsearch {
+	/* Liberty applies its theme without setting the standard MediaWiki color variables. */
+	color-scheme: light dark;
+	--background-color-base: Canvas;
+	--background-color-interactive-subtle: ButtonFace;
+	--border-color-base: ButtonBorder;
+	--color-base: CanvasText;
+}
+
+.skin-liberty .ext-trendingsearch[ data-color-scheme='light' ] {
+	color-scheme: light;
+}
+
+.skin-liberty .ext-trendingsearch[ data-color-scheme='dark' ] {
+	color-scheme: dark;
+}
+
 .ext-trendingsearch-above {
 	transform: translateY( -100% );
 }

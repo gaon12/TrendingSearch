@@ -25,6 +25,9 @@
 	if ( Number.isInteger( skinOptions.panelZIndex ) ) {
 		panel.style.zIndex = String( skinOptions.panelZIndex );
 	}
+	if ( skinOptions.colorScheme ) {
+		panel.dataset.colorScheme = skinOptions.colorScheme;
+	}
 	panel.hidden = true;
 	heading.id = 'ext-trendingsearch-heading';
 	heading.textContent = mw.msg( 'trendingsearch-heading' );

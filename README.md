@@ -53,6 +53,8 @@ Click the empty field or reach it with Tab to open the list. The arrow keys move
 
 The list opens below the search field when it fits there. It can open above the field if there is more room. A scrollbar appears only when the results are taller than the available space, and the heading stays visible while you scroll.
 
+The dropdown uses the active skin's MediaWiki color variables. Whale uses its own theme colors. Liberty follows its skin preference for light or dark mode and follows the browser's color scheme when the preference is set to automatic.
+
 ## Counting and caching
 
 A new installation starts with an empty ranking. The extension records activity after it is loaded and its database tables exist. Eligible pages appear after they reach the minimum count and the next ranking is published.

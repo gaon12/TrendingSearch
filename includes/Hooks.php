@@ -9,11 +9,13 @@ use MediaWiki\Permissions\Authority;
 use MediaWiki\SpecialPage\Hook\SpecialPageBeforeExecuteHook;
 use MediaWiki\Title\Title;
 use MediaWiki\Title\TitleFactory;
+use MediaWiki\User\Options\UserOptionsLookup;
 
 class Hooks implements BeforePageDisplayHook, SpecialPageBeforeExecuteHook {
 	public function __construct(
 		private readonly TrendingSearchStore $store,
 		private readonly TitleFactory $titleFactory,
+		private readonly UserOptionsLookup $userOptionsLookup,
 	) {
 	}
 
@@ -24,9 +26,13 @@ class Hooks implements BeforePageDisplayHook, SpecialPageBeforeExecuteHook {
 		$legacySelectors = $config->get( 'TrendingSearchSelectors' );
 		$inputSelector = $skinOptions['inputSelector'] ?? $legacySelectors[$skinName] ?? '';
 		$panelZIndex = $skinOptions['panelZIndex'] ?? null;
+		$colorScheme = $skinName === 'liberty'
+			? $this->userOptionsLookup->getOption( $out->getAuthority()->getUser(), 'liberty-dark' )
+			: null;
 		$out->addJsConfigVars( 'wgTrendingSearchSkinOptions', [
 			'inputSelector' => is_string( $inputSelector ) ? $inputSelector : '',
 			'panelZIndex' => is_int( $panelZIndex ) ? $panelZIndex : null,
+			'colorScheme' => in_array( $colorScheme, [ 'dark', 'light' ], true ) ? $colorScheme : null,
 		] );
 		$out->addModules( 'ext.trendingSearch' );
 
