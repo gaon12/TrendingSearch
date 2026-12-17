@@ -4,7 +4,7 @@ TrendingSearch shows a ranked list beneath an empty, focused MediaWiki search fi
 
 ## Installation
 
-1. Place this directory at `extensions/TrendingSearch` in a MediaWiki 1.43 or newer installation.
+1. Place this directory at `extensions/TrendingSearch` in a MediaWiki 1.47 or newer installation.
 2. Add `wfLoadExtension( 'TrendingSearch' );` to the wiki's `LocalSettings.php`.
 3. Run `php maintenance/run.php update` from the MediaWiki root to create the tables. The updater uses the generated SQL for MariaDB, MySQL, SQLite, or PostgreSQL. It keeps existing tables and their data.
 
@@ -48,7 +48,20 @@ Click the empty field or reach it with Tab to open the list. The arrow keys move
 - Page titles are resolved and checked for anonymous and current-user read access before each API response. A private wiki or an empty ranking produces no trending list.
 - Publishing a new ranking removes snapshots more than one hour behind the current period and search counters more than seven days behind it.
 
-Use `api.php?action=trendingsearch&format=json&formatversion=2` to check the current ranking. The response contains the displayed titles and the number of seconds until the next refresh period.
+## Ranking API
+
+Send a GET request to `api.php?action=trendingsearch&format=json&formatversion=2` on the wiki. The Action API returns the ranked titles in `terms` and the number of seconds until the next refresh period in `refreshIn`.
+
+```json
+{
+  "trendingsearch": {
+    "terms": ["Example page"],
+    "refreshIn": 42
+  }
+}
+```
+
+The API returns an empty `terms` array when there are no qualifying titles.
 
 ## Maintaining the database schema
 
