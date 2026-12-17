@@ -1,0 +1,8 @@
+{
+	"@metadata": {
+		"authors": []
+	},
+	"trendingsearch-desc": "위키에서 검색된 공개 문서 제목의 순위를 제공합니다.",
+	"apihelp-trendingsearch-summary": "위키에서 검색된 공개 문서 제목의 현재 순위를 반환합니다.",
+	"apihelp-trendingsearch-example-1": "현재 실시간 검색어를 가져옵니다."
+}

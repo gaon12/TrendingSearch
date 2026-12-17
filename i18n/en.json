@@ -1,0 +1,8 @@
+{
+	"@metadata": {
+		"authors": []
+	},
+	"trendingsearch-desc": "Ranks publicly readable page titles searched on this wiki.",
+	"apihelp-trendingsearch-summary": "Return the current ranking of publicly readable page titles searched on this wiki.",
+	"apihelp-trendingsearch-example-1": "Get the current trending searches."
+}

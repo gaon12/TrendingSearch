@@ -1,0 +1,40 @@
+{
+	"name": "TrendingSearch",
+	"version": "0.1.0",
+	"author": "TrendingSearch contributors",
+	"descriptionmsg": "trendingsearch-desc",
+	"type": "other",
+	"requires": {
+		"MediaWiki": ">= 1.43.0"
+	},
+	"AutoloadNamespaces": {
+		"MediaWiki\\Extension\\TrendingSearch\\": "includes/"
+	},
+	"MessagesDirs": {
+		"TrendingSearch": [
+			"i18n"
+		]
+	},
+	"Hooks": {
+		"LoadExtensionSchemaUpdates": "MediaWiki\\Extension\\TrendingSearch\\Hooks::onLoadExtensionSchemaUpdates",
+		"SpecialPageBeforeExecute": "MediaWiki\\Extension\\TrendingSearch\\Hooks::onSpecialPageBeforeExecute"
+	},
+	"APIModules": {
+		"trendingsearch": "MediaWiki\\Extension\\TrendingSearch\\ApiTrendingSearch"
+	},
+	"config": {
+		"TrendingSearchRefreshSeconds": {
+			"value": 60
+		},
+		"TrendingSearchWindowSeconds": {
+			"value": 3600
+		},
+		"TrendingSearchMinHits": {
+			"value": 3
+		},
+		"TrendingSearchLimit": {
+			"value": 10
+		}
+	},
+	"manifest_version": 2
+}
