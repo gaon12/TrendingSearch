@@ -96,3 +96,7 @@ bash tests/check-ranking-api.sh http://127.0.0.1:8080 'TrendingSearch smoke page
 ```
 
 Omit the title to check that both endpoints return an empty ranking. The script uses Bash, curl, and PHP.
+
+## License
+
+TrendingSearch is available under the [MIT License](LICENSE).

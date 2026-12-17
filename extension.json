@@ -2,6 +2,7 @@
 	"name": "TrendingSearch",
 	"version": "0.1.0",
 	"author": "TrendingSearch contributors",
+	"license-name": "MIT",
 	"descriptionmsg": "trendingsearch-desc",
 	"type": "other",
 	"requires": {
