@@ -55,7 +55,19 @@ jobs:
           trap 'status=$?; kill "$server_pid" 2>/dev/null || true; if [ "$status" -ne 0 ]; then cat "$server_log"; fi' EXIT
           curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 \
             "$base_url/api.php?action=query&meta=siteinfo&format=json" --output /dev/null
-          bash "$GITHUB_WORKSPACE/tests/check-ranking-api.sh" "$base_url"
+          check_ranking="$GITHUB_WORKSPACE/tests/check-ranking-api.sh"
+          curl --fail --silent --show-error --head "$base_url/index.php?title=Main_Page" --output /dev/null
+          curl --fail --silent --show-error "$base_url/index.php?title=Main_Page&action=history" --output /dev/null
+          sleep 2
+          bash "$check_ranking" "$base_url"
+
+          curl --fail --silent --show-error "$base_url/index.php?title=Main_Page" --output /dev/null
+          curl --fail --silent --show-error --referer "$base_url/index.php?title=Help:Contents" \
+            "$base_url/index.php?title=Main_Page" --output /dev/null
+          curl --fail --silent --show-error --location "$base_url/index.php?title=Special:Random" --output /dev/null
+          sleep 2
+          bash "$check_ranking" "$base_url" 'Main Page'
+          php -r '$db = new PDO("sqlite:data/trendingsearch_ci.sqlite"); exit((int)$db->query("SELECT SUM(tsh_count) FROM trendingsearch_views")->fetchColumn() === 3 ? 0 : 1);'
 
           title='TrendingSearch smoke page'
           printf 'A page used to check the ranking APIs.\n' | php maintenance/run.php edit --user WikiAdmin "$title"
@@ -64,4 +76,16 @@ jobs:
               --data-urlencode 'title=Special:Search' --data-urlencode "search=$title" "$base_url/index.php"
           done
           sleep 2
-          bash "$GITHUB_WORKSPACE/tests/check-ranking-api.sh" "$base_url" "$title"
+          bash "$check_ranking" "$base_url" 'Main Page'
+
+          for attempt in 1 2 3; do
+            curl --fail --silent --show-error --location --get --output /dev/null \
+              --data-urlencode "title=$title" "$base_url/index.php"
+          done
+          sleep 2
+          bash "$check_ranking" "$base_url" 'Main Page' "$title"
+
+          printf '\n$wgTrendingSearchLimit = 1;\n' >> LocalSettings.php
+          bash "$check_ranking" "$base_url" 'Main Page'
+          printf "\n\$wgTrendingSearchRankingSource = 'searches';\n" >> LocalSettings.php
+          EXPECTED_RANKING_SOURCE=searches bash "$check_ranking" "$base_url" "$title"
