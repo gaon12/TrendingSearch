@@ -1,0 +1,28 @@
+[
+	{
+		"name": "trendingsearch_views",
+		"comment": "Counts page views served by MediaWiki in each second.",
+		"columns": [
+			{
+				"name": "tsh_time",
+				"comment": "Unix timestamp of the page view in seconds.",
+				"type": "bigint",
+				"options": { "notnull": true }
+			},
+			{
+				"name": "tsh_page",
+				"comment": "ID of the page that was viewed.",
+				"type": "integer",
+				"options": { "unsigned": true, "notnull": true }
+			},
+			{
+				"name": "tsh_count",
+				"comment": "Number of views for this page in this second.",
+				"type": "integer",
+				"options": { "unsigned": true, "notnull": true }
+			}
+		],
+		"indexes": [],
+		"pk": [ "tsh_time", "tsh_page" ]
+	}
+]

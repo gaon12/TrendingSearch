@@ -159,6 +159,9 @@
 				if ( !Array.isArray( ranking?.terms ) || !Number.isFinite( ranking.refreshIn ) ) {
 					throw new Error( 'Invalid trending search ranking' );
 				}
+				heading.textContent = mw.msg( ranking.source === 'views' ?
+					'trendingsearch-popular-pages' :
+					'trendingsearch-heading' );
 				terms = ranking.terms;
 				refreshAt = Date.now() + Math.max( 1, ranking.refreshIn ) * 1000;
 			} ).catch( () => {

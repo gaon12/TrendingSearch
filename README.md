@@ -1,18 +1,19 @@
 # TrendingSearch
 
-TrendingSearch shows a ranked list beneath an empty, focused MediaWiki search field. As soon as you type, the list closes and the skin handles search suggestions as usual.
+TrendingSearch shows popular pages beneath an empty, focused MediaWiki search field. The list can also rank search submissions. As soon as you type, the list closes and the skin handles search suggestions as usual.
 
 ## Installation
 
 1. Place this directory at `extensions/TrendingSearch` in a MediaWiki 1.47 or newer installation.
 2. Add `wfLoadExtension( 'TrendingSearch' );` to the wiki's `LocalSettings.php`.
-3. Run `php maintenance/run.php update` from the MediaWiki root to create the tables. The updater uses the generated SQL for MariaDB, MySQL, SQLite, or PostgreSQL. It keeps existing tables and their data.
+3. Run `php maintenance/run.php update` from the MediaWiki root to create the tables. Run it on an existing installation to add the page-view table and keep the existing search counts. The updater uses the generated SQL for MariaDB, MySQL, SQLite, or PostgreSQL.
 
 ## Configuration
 
 All settings are optional. The following example shows the defaults.
 
 ```php
+$wgTrendingSearchRankingSource = 'views';
 $wgTrendingSearchRefreshSeconds = 60;
 $wgTrendingSearchWindowSeconds = 3600;
 $wgTrendingSearchMinHits = 3;
@@ -21,10 +22,11 @@ $wgTrendingSearchLimit = 10;
 
 | Setting | Meaning | Range |
 | --- | --- | --- |
+| `$wgTrendingSearchRankingSource` | Activity used to rank pages | `views` (default) or `searches` |
 | `$wgTrendingSearchRefreshSeconds` | Length of one ranking period in seconds | 1–3,600 |
 | `$wgTrendingSearchWindowSeconds` | Number of seconds counted before the start of each ranking period | 1–604,800 |
-| `$wgTrendingSearchMinHits` | Minimum search count for a page to appear | 1 or more |
-| `$wgTrendingSearchLimit` | Maximum number of entries shown | 1–50 |
+| `$wgTrendingSearchMinHits` | Minimum views or search submissions for a page to appear | 1 or more |
+| `$wgTrendingSearchLimit` | Maximum number of entries returned by the API and shown in the list | 1–50 (default 10) |
 
 Invalid numeric bounds are clamped to the range shown. Use a search window at least as long as the refresh interval if you want consecutive rankings to cover every second.
 
@@ -51,23 +53,25 @@ Click the empty field or reach it with Tab to open the list. The arrow keys move
 
 ## Counting and caching
 
-A new installation starts with an empty ranking. TrendingSearch ranks only the searches it records after the extension is loaded and its database tables are created. The list first appears once a page title reaches the minimum search count and the next ranking is published.
+A new installation starts with an empty ranking. The extension records activity after it is loaded and its database tables exist. Eligible pages appear after they reach the minimum count and the next ranking is published.
 
-- The extension counts first-page `Special:Search` requests whose query matches an existing page title in the main namespace, including exact-title redirects. Native autocomplete requests and autocomplete links that go directly to a page do not create a search count.
-- The `trendingsearch_hits` table stores one counter per page ID and second. It stores no raw query text, user ID, or IP address.
-- The `trendingsearch_ranks` table stores the ordered page IDs for a completed period. The first request in a new period calculates the ranking. Later requests during that period reuse it, even on installations without a shared object cache or a scheduled job.
+- The view counter records ordinary GET requests that display the current revision of a publicly readable page in the main namespace. Direct URLs, article links, `Special:Random`, and search result links all count when the destination page is displayed. Requests served entirely by a CDN or another HTML cache are outside this count.
+- The search counter records first-page `Special:Search` requests whose query matches an existing public page title in the main namespace. Exact-title search redirects count as search submissions. A page view after a search is recorded separately.
+- `trendingsearch_views` and `trendingsearch_hits` store counters by page ID and second. Their records contain counts, page IDs, and timestamps.
+- The `trendingsearch_ranks` table stores the ordered page IDs for a completed period and ranking source. The first request in a new period calculates the ranking. Later requests during that period reuse it, even on installations without a shared object cache or a scheduled job.
 - Page titles are resolved and checked for anonymous and current-user read access before each API response. A private wiki or an empty ranking produces no trending list.
-- Publishing a new ranking removes snapshots more than one hour behind the current period and search counters more than seven days behind it.
+- Publishing a new ranking removes snapshots more than one hour behind the current period and activity counters more than seven days behind it.
 
 ## Ranking API
 
-Send a GET request to `rest.php/trendingsearch/v1/ranking` under your wiki's script path. This is the endpoint used by the search dropdown. It returns JSON with the ranked titles in `terms` and the number of seconds until the next refresh period in `refreshIn`.
+Send a GET request to `rest.php/trendingsearch/v1/ranking` under your wiki's script path. The response includes the ranked titles in `terms`, the number of seconds until the next refresh period in `refreshIn`, and the configured activity in `source`.
 
 ```json
 {
   "trendingsearch": {
     "terms": ["Example page"],
-    "refreshIn": 42
+    "refreshIn": 42,
+    "source": "views"
   }
 }
 ```
@@ -78,18 +82,19 @@ Existing integrations can continue to call `api.php?action=trendingsearch`. That
 
 ## Maintaining the database schema
 
-Each table is defined once in MediaWiki's abstract schema format. Edit `sql/trendingsearch_hits.json` for the counters or `sql/trendingsearch_ranks.json` for the ranking cache. Run the corresponding MediaWiki command from the MediaWiki root with the development dependencies installed.
+Each table is defined once in MediaWiki's abstract schema format. Edit the JSON definition for the table you want to change and run the corresponding command from the MediaWiki root with the development dependencies installed.
 
 ```sh
 php maintenance/run.php generateSchemaSql --json extensions/TrendingSearch/sql/trendingsearch_hits.json --sql extensions/TrendingSearch/sql --type=all
 php maintenance/run.php generateSchemaSql --json extensions/TrendingSearch/sql/trendingsearch_ranks.json --sql extensions/TrendingSearch/sql --type=all
+php maintenance/run.php generateSchemaSql --json extensions/TrendingSearch/sql/trendingsearch_views.json --sql extensions/TrendingSearch/sql --type=all
 ```
 
 Commit the JSON definition and its generated SQL together. If a future change needs to alter a table that already exists, also generate and register an upgrade patch through MediaWiki's schema updater.
 
 ## Continuous integration
 
-The [GitHub Actions workflow](.github/workflows/ci.yml) checks PHP syntax, JavaScript syntax, JSON files, and the API test script on pushes and pull requests. It installs MediaWiki 1.47 with SQLite, checks both ranking endpoints on an empty wiki, and checks the ranking again after submitting three searches for the same page. It also verifies that the Action API honors an explicit HTML format request.
+The [GitHub Actions workflow](.github/workflows/ci.yml) checks PHP, JavaScript, JSON, and Bash syntax on pushes and pull requests. It installs MediaWiki 1.47 with SQLite and checks both ranking endpoints. It verifies page views from several navigation paths, the separate search ranking, the configured list limit, and an explicit HTML format request to the Action API.
 
 To check a local test wiki with a known ranking, pass its script URL and the expected title to the same script.
 
@@ -97,7 +102,7 @@ To check a local test wiki with a known ranking, pass its script URL and the exp
 bash tests/check-ranking-api.sh http://127.0.0.1:8080 'TrendingSearch smoke page'
 ```
 
-Omit the title to check that both endpoints return an empty ranking. The script uses Bash, curl, and PHP.
+Pass more titles to check their order, or omit them to check an empty ranking. The script expects `views` by default. Set `EXPECTED_RANKING_SOURCE=searches` to check a wiki configured to rank searches. The script uses Bash, curl, and PHP.
 
 ## License
 

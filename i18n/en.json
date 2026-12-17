@@ -2,9 +2,10 @@
 	"@metadata": {
 		"authors": []
 	},
-	"trendingsearch-desc": "Shows trending searches when a wiki search field is empty and focused.",
+	"trendingsearch-desc": "Shows popular pages or trending searches when a wiki search field is empty and focused.",
 	"trendingsearch-heading": "Trending searches",
-	"trendingsearch-keyboard-hint": "Press the Down Arrow key to browse trending searches.",
-	"apihelp-trendingsearch-summary": "Return the current ranking of publicly readable page titles searched on this wiki.",
-	"apihelp-trendingsearch-example-1": "Get the current trending searches."
+	"trendingsearch-popular-pages": "Popular pages",
+	"trendingsearch-keyboard-hint": "Press the Down Arrow key to browse the ranking.",
+	"apihelp-trendingsearch-summary": "Return the current ranking of publicly readable page titles by views or searches.",
+	"apihelp-trendingsearch-example-1": "Get the current ranking."
 }

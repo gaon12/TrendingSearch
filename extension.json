@@ -58,11 +58,15 @@
 			],
 			"messages": [
 				"trendingsearch-heading",
+				"trendingsearch-popular-pages",
 				"trendingsearch-keyboard-hint"
 			]
 		}
 	},
 	"config": {
+		"TrendingSearchRankingSource": {
+			"value": "views"
+		},
 		"TrendingSearchRefreshSeconds": {
 			"value": 60
 		},

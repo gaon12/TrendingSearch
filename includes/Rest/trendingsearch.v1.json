@@ -3,7 +3,7 @@
 	"moduleId": "trendingsearch/v1",
 	"info": {
 		"title": "TrendingSearch API",
-		"description": "Get the current ranking of recent searches on this wiki.",
+		"description": "Get the current ranking of recent page views or searches on this wiki.",
 		"version": "1.0.0"
 	},
 	"paths": {

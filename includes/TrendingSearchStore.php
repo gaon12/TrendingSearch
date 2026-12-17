@@ -9,6 +9,13 @@ use Wikimedia\Rdbms\IDatabase;
 use Wikimedia\Rdbms\SelectQueryBuilder;
 
 class TrendingSearchStore {
+	public const SOURCE_SEARCHES = 'searches';
+	public const SOURCE_VIEWS = 'views';
+
+	private const HIT_TABLES = [
+		self::SOURCE_SEARCHES => 'trendingsearch_hits',
+		self::SOURCE_VIEWS => 'trendingsearch_views',
+	];
 	private const MAX_WINDOW = 604800;
 
 	private readonly Authority $anonymous;
@@ -23,22 +30,23 @@ class TrendingSearchStore {
 			&& $viewer->definitelyCan( 'read', $title );
 	}
 
-	public function record( int $pageId, int $timestamp ): void {
+	public function record( int $pageId, int $timestamp, string $source = self::SOURCE_SEARCHES ): void {
 		if ( $this->services->getReadOnlyMode()->isReadOnly() ) {
 			return;
 		}
 
 		$db = $this->services->getConnectionProvider()->getPrimaryDatabase();
 		$key = [ 'tsh_time' => $timestamp, 'tsh_page' => $pageId ];
+		$table = self::HIT_TABLES[$source];
 		$db->newInsertQueryBuilder()
-			->insertInto( 'trendingsearch_hits' )
+			->insertInto( $table )
 			->row( $key + [ 'tsh_count' => 1 ] )
 			->ignore()
 			->caller( __METHOD__ )
 			->execute();
 		if ( !$db->affectedRows() ) {
 			$db->newUpdateQueryBuilder()
-				->update( 'trendingsearch_hits' )
+				->update( $table )
 				->set( 'tsh_count = tsh_count + 1' )
 				->where( $key )
 				->caller( __METHOD__ )
@@ -52,16 +60,19 @@ class TrendingSearchStore {
 		$window = max( 1, min( self::MAX_WINDOW, (int)$config->get( 'TrendingSearchWindowSeconds' ) ) );
 		$minHits = max( 1, (int)$config->get( 'TrendingSearchMinHits' ) );
 		$limit = max( 1, min( 50, (int)$config->get( 'TrendingSearchLimit' ) ) );
+		$source = $config->get( 'TrendingSearchRankingSource' ) === self::SOURCE_SEARCHES
+			? self::SOURCE_SEARCHES
+			: self::SOURCE_VIEWS;
 		$now = time();
 		$period = $now - $now % $interval;
-		$ranking = [ 'terms' => [], 'refreshIn' => $period + $interval - $now ];
+		$ranking = [ 'terms' => [], 'refreshIn' => $period + $interval - $now, 'source' => $source ];
 		if ( !$this->services->getPermissionManager()->userHasRight( $this->anonymous->getUser(), 'read' ) ) {
 			return $ranking;
 		}
 
 		$db = $this->services->getConnectionProvider()->getPrimaryDatabase();
-		$profile = hash( 'sha256', "$interval/$window/$minHits/$limit" );
-		$pageIds = $this->getPageIds( $db, $period, $profile, $window, $minHits, $limit );
+		$profile = hash( 'sha256', "$source/$interval/$window/$minHits/$limit" );
+		$pageIds = $this->getPageIds( $db, $period, $profile, $window, $minHits, $limit, self::HIT_TABLES[$source] );
 		if ( !$pageIds ) {
 			return $ranking;
 		}
@@ -93,7 +104,7 @@ class TrendingSearchStore {
 	}
 
 	private function getPageIds(
-		IDatabase $db, int $period, string $profile, int $window, int $minHits, int $limit
+		IDatabase $db, int $period, string $profile, int $window, int $minHits, int $limit, string $hitTable
 	): array {
 		$key = [ 'tsr_period' => $period, 'tsr_profile' => $profile ];
 		$cacheQuery = $db->newSelectQueryBuilder()
@@ -108,7 +119,7 @@ class TrendingSearchStore {
 
 		$rows = $db->newSelectQueryBuilder()
 			->select( [ 'tsh_page', 'hits' => 'SUM(tsh_count)' ] )
-			->from( 'trendingsearch_hits' )
+			->from( $hitTable )
 			->join( 'page', null, 'page_id = tsh_page' )
 			->where( [ 'page_namespace' => NS_MAIN ] )
 			->andWhere( $db->expr( 'tsh_time', '>=', $period - $window ) )
@@ -141,11 +152,13 @@ class TrendingSearchStore {
 				->where( $db->expr( 'tsr_period', '<', $period - 3600 ) )
 				->caller( __METHOD__ )
 				->execute();
-			$db->newDeleteQueryBuilder()
-				->deleteFrom( 'trendingsearch_hits' )
-				->where( $db->expr( 'tsh_time', '<', $period - self::MAX_WINDOW ) )
-				->caller( __METHOD__ )
-				->execute();
+			foreach ( self::HIT_TABLES as $table ) {
+				$db->newDeleteQueryBuilder()
+					->deleteFrom( $table )
+					->where( $db->expr( 'tsh_time', '<', $period - self::MAX_WINDOW ) )
+					->caller( __METHOD__ )
+					->execute();
+			}
 		}
 
 		return $pageIds;

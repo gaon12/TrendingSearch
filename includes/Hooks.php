@@ -5,7 +5,9 @@ namespace MediaWiki\Extension\TrendingSearch;
 use MediaWiki\Deferred\DeferredUpdates;
 use MediaWiki\Installer\DatabaseUpdater;
 use MediaWiki\Output\Hook\BeforePageDisplayHook;
+use MediaWiki\Permissions\Authority;
 use MediaWiki\SpecialPage\Hook\SpecialPageBeforeExecuteHook;
+use MediaWiki\Title\Title;
 use MediaWiki\Title\TitleFactory;
 
 class Hooks implements BeforePageDisplayHook, SpecialPageBeforeExecuteHook {
@@ -27,11 +29,20 @@ class Hooks implements BeforePageDisplayHook, SpecialPageBeforeExecuteHook {
 			'panelZIndex' => is_int( $panelZIndex ) ? $panelZIndex : null,
 		] );
 		$out->addModules( 'ext.trendingSearch' );
+
+		$request = $out->getRequest();
+		if ( !$out->isArticle() || $out->getRevisionId() <= 0 || $out->getActionName() !== 'view'
+			|| $request->getMethod() !== 'GET' || $request->getCheck( 'diff' ) || $request->getCheck( 'oldid' )
+		) {
+			return;
+		}
+
+		$this->recordPageHit( $out->getTitle(), $out->getAuthority(), TrendingSearchStore::SOURCE_VIEWS );
 	}
 
 	public static function onLoadExtensionSchemaUpdates( DatabaseUpdater $updater ): void {
 		$type = $updater->getDB()->getType();
-		foreach ( [ 'trendingsearch_hits', 'trendingsearch_ranks' ] as $table ) {
+		foreach ( [ 'trendingsearch_hits', 'trendingsearch_ranks', 'trendingsearch_views' ] as $table ) {
 			$updater->addExtensionTable( $table, __DIR__ . "/../sql/$type/$table.sql" );
 		}
 	}
@@ -52,16 +63,23 @@ class Hooks implements BeforePageDisplayHook, SpecialPageBeforeExecuteHook {
 		}
 
 		$title = $this->titleFactory->newFromText( $term );
-		if ( !$title || $title->getFragment() !== '' || !$title->inNamespace( NS_MAIN ) || $title->isExternal() ) {
+		if ( !$title || $title->getFragment() !== '' || $title->isExternal() ) {
 			return;
 		}
 
+		$this->recordPageHit( $title, $special->getAuthority(), TrendingSearchStore::SOURCE_SEARCHES );
+	}
+
+	private function recordPageHit( ?Title $title, Authority $viewer, string $source ): void {
+		if ( !$title || !$title->inNamespace( NS_MAIN ) ) {
+			return;
+		}
 		$pageId = $title->getArticleID();
-		if ( !$pageId || !$this->store->isPublic( $title, $special->getAuthority() ) ) {
+		if ( !$pageId || !$this->store->isPublic( $title, $viewer ) ) {
 			return;
 		}
 
 		$timestamp = time();
-		DeferredUpdates::addCallableUpdate( fn () => $this->store->record( $pageId, $timestamp ) );
+		DeferredUpdates::addCallableUpdate( fn () => $this->store->record( $pageId, $timestamp, $source ) );
 	}
 }

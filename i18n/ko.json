@@ -2,9 +2,10 @@
 	"@metadata": {
 		"authors": []
 	},
-	"trendingsearch-desc": "빈 위키 검색창에 포커스하면 실시간 검색어를 표시합니다.",
+	"trendingsearch-desc": "빈 위키 검색창에 포커스하면 실시간 인기 문서 또는 검색어를 표시합니다.",
 	"trendingsearch-heading": "실시간 검색어",
-	"trendingsearch-keyboard-hint": "아래쪽 화살표 키를 눌러 실시간 검색어를 탐색할 수 있습니다.",
-	"apihelp-trendingsearch-summary": "위키에서 검색된 공개 문서 제목의 현재 순위를 반환합니다.",
-	"apihelp-trendingsearch-example-1": "현재 실시간 검색어를 가져옵니다."
+	"trendingsearch-popular-pages": "실시간 인기 문서",
+	"trendingsearch-keyboard-hint": "아래쪽 화살표 키를 눌러 순위를 탐색할 수 있습니다.",
+	"apihelp-trendingsearch-summary": "공개 문서의 조회수 또는 검색 횟수 기준 순위를 반환합니다.",
+	"apihelp-trendingsearch-example-1": "현재 순위를 가져옵니다."
 }
