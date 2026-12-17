@@ -1,6 +1,6 @@
 # TrendingSearch
 
-TrendingSearch ranks recent wiki searches for publicly readable page titles.
+TrendingSearch shows a ranked list beneath an empty, focused MediaWiki search field. As soon as you type, the list closes and the skin handles search suggestions as usual.
 
 ## Installation
 
@@ -27,6 +27,16 @@ $wgTrendingSearchLimit = 10;
 | `$wgTrendingSearchLimit` | Maximum number of entries shown | 1–50 |
 
 Invalid numeric bounds are clamped to the range shown. Use a search window at least as long as the refresh interval if you want consecutive rankings to cover every second.
+
+## Skins and controls
+
+The extension attaches to enabled text or search inputs in a form when the input uses `name="search"` or the `mw-searchInput` class. It also detects search fields created after the page loads, including fields in mobile search overlays. A custom skin can supply one additional CSS selector keyed by its MediaWiki skin name.
+
+```php
+$wgTrendingSearchSelectors['my-skin'] = 'input.site-search-field';
+```
+
+Click the empty field or reach it with Tab to open the list. The arrow keys move through the entries while focus stays in the search field. Press Enter to run the highlighted search or Escape to close the list. Selecting an entry submits the search form used by the skin.
 
 ## Counting and caching
 

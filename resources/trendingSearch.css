@@ -1,0 +1,59 @@
+.ext-trendingsearch {
+	position: fixed;
+	z-index: 1000;
+	box-sizing: border-box;
+	overflow: auto;
+	border: 1px solid #a2a9b1;
+	border-color: var( --border-color-base, #a2a9b1 );
+	border-radius: 4px;
+	background: var( --background-color-base, Canvas );
+	color: var( --color-base, CanvasText );
+	box-shadow: 0 2px 8px rgba( 0, 0, 0, 0.15 );
+}
+
+.ext-trendingsearch-above {
+	transform: translateY( -100% );
+}
+
+.ext-trendingsearch h2 {
+	margin: 0;
+	padding: 8px 12px;
+	border: 0;
+	font: inherit;
+	font-weight: bold;
+}
+
+.ext-trendingsearch ol {
+	margin: 0;
+	padding: 0 4px 4px 2.5em;
+	padding-inline: 2.5em 4px;
+}
+
+.ext-trendingsearch button {
+	display: block;
+	width: 100%;
+	padding: 6px 8px;
+	border: 0;
+	border-radius: 2px;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	text-align: start;
+	overflow-wrap: anywhere;
+	cursor: pointer;
+}
+
+.ext-trendingsearch button:hover,
+.ext-trendingsearch button[aria-current='true'],
+.ext-trendingsearch button:focus-visible {
+	background: var( --background-color-interactive-subtle, ButtonFace );
+}
+
+.ext-trendingsearch-announcement {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset( 50% );
+	white-space: nowrap;
+}

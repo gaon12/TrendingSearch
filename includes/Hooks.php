@@ -7,6 +7,13 @@ use MediaWiki\MediaWikiServices;
 use MediaWiki\Title\Title;
 
 class Hooks {
+	public static function onBeforePageDisplay( $out, $skin ): void {
+		$selectors = $out->getConfig()->get( 'TrendingSearchSelectors' );
+		$selector = $selectors[$skin->getSkinName()] ?? '';
+		$out->addJsConfigVars( 'wgTrendingSearchSelector', $selector );
+		$out->addModules( 'ext.trendingSearch' );
+	}
+
 	public static function onLoadExtensionSchemaUpdates( $updater ): void {
 		$type = $updater->getDB()->getType();
 		foreach ( [ 'trendingsearch_hits', 'trendingsearch_ranks' ] as $table ) {

@@ -2,7 +2,9 @@
 	"@metadata": {
 		"authors": []
 	},
-	"trendingsearch-desc": "Ranks publicly readable page titles searched on this wiki.",
+	"trendingsearch-desc": "Shows trending searches when a wiki search field is empty and focused.",
+	"trendingsearch-heading": "Trending searches",
+	"trendingsearch-keyboard-hint": "Press the Down Arrow key to browse trending searches.",
 	"apihelp-trendingsearch-summary": "Return the current ranking of publicly readable page titles searched on this wiki.",
 	"apihelp-trendingsearch-example-1": "Get the current trending searches."
 }

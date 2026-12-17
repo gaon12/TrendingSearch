@@ -16,11 +16,35 @@
 		]
 	},
 	"Hooks": {
+		"BeforePageDisplay": "MediaWiki\\Extension\\TrendingSearch\\Hooks::onBeforePageDisplay",
 		"LoadExtensionSchemaUpdates": "MediaWiki\\Extension\\TrendingSearch\\Hooks::onLoadExtensionSchemaUpdates",
 		"SpecialPageBeforeExecute": "MediaWiki\\Extension\\TrendingSearch\\Hooks::onSpecialPageBeforeExecute"
 	},
 	"APIModules": {
 		"trendingsearch": "MediaWiki\\Extension\\TrendingSearch\\ApiTrendingSearch"
+	},
+	"ResourceModules": {
+		"ext.trendingSearch": {
+			"localBasePath": "resources",
+			"remoteExtPath": "TrendingSearch/resources",
+			"scripts": [
+				"trendingSearch.js"
+			],
+			"styles": [
+				"trendingSearch.css"
+			],
+			"dependencies": [
+				"mediawiki.api"
+			],
+			"targets": [
+				"desktop",
+				"mobile"
+			],
+			"messages": [
+				"trendingsearch-heading",
+				"trendingsearch-keyboard-hint"
+			]
+		}
 	},
 	"config": {
 		"TrendingSearchRefreshSeconds": {
@@ -34,6 +58,9 @@
 		},
 		"TrendingSearchLimit": {
 			"value": 10
+		},
+		"TrendingSearchSelectors": {
+			"value": {}
 		}
 	},
 	"manifest_version": 2
