@@ -61,6 +61,7 @@ A new installation starts with an empty ranking. The extension records activity 
 
 - The view counter records ordinary GET requests that display the current revision of a publicly readable page in the main namespace. Direct URLs, article links, `Special:Random`, and search result links all count when the destination page is displayed. Requests served entirely by a CDN or another HTML cache are outside this count.
 - The search counter records first-page `Special:Search` requests whose query matches an existing public page title in the main namespace. Exact-title search redirects count as search submissions. A page view after a search is recorded separately.
+- Both counters skip requests from accounts that MediaWiki identifies as bots with `User::isBot()`. Anonymous crawlers and browser automation can still count. Previously recorded activity can affect rankings until it leaves the configured time window.
 - `trendingsearch_views` and `trendingsearch_hits` store counters by page ID and second. Their records contain counts, page IDs, and timestamps.
 - The `trendingsearch_ranks` table stores the ordered page IDs for a completed period and ranking source. The first request in a new period calculates the ranking. Later requests during that period reuse it, even on installations without a shared object cache or a scheduled job.
 - Page titles are resolved and checked for anonymous and current-user read access before each API response. A private wiki or an empty ranking produces no trending list.

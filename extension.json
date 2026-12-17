@@ -22,7 +22,7 @@
 	"HookHandlers": {
 		"main": {
 			"class": "MediaWiki\\Extension\\TrendingSearch\\Hooks",
-			"services": [ "TrendingSearch.Store", "TitleFactory", "UserOptionsLookup" ]
+			"services": [ "TrendingSearch.Store", "TitleFactory", "UserOptionsLookup", "UserFactory" ]
 		}
 	},
 	"Hooks": {

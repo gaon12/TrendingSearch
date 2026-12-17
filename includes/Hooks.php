@@ -10,12 +10,14 @@ use MediaWiki\SpecialPage\Hook\SpecialPageBeforeExecuteHook;
 use MediaWiki\Title\Title;
 use MediaWiki\Title\TitleFactory;
 use MediaWiki\User\Options\UserOptionsLookup;
+use MediaWiki\User\UserFactory;
 
 class Hooks implements BeforePageDisplayHook, SpecialPageBeforeExecuteHook {
 	public function __construct(
 		private readonly TrendingSearchStore $store,
 		private readonly TitleFactory $titleFactory,
 		private readonly UserOptionsLookup $userOptionsLookup,
+		private readonly UserFactory $userFactory,
 	) {
 	}
 
@@ -77,7 +79,9 @@ class Hooks implements BeforePageDisplayHook, SpecialPageBeforeExecuteHook {
 	}
 
 	private function recordPageHit( ?Title $title, Authority $viewer, string $source ): void {
-		if ( !$title || !$title->inNamespace( NS_MAIN ) ) {
+		if ( !$title || !$title->inNamespace( NS_MAIN )
+			|| $this->userFactory->newFromUserIdentity( $viewer->getUser() )->isBot()
+		) {
 			return;
 		}
 		$pageId = $title->getArticleID();
